@@ -1,6 +1,6 @@
 {
-  "version": "0.2.1",
-  "setup_sha256": "ac493c067992c24f8cdf30fb693e459c6fc99eb7f8591d5d56106db647bc5e37",
-  "app_sha256": "d93bf33520973db5dc488961034892d7c116889d09d310e48fc7b4ad259fada0",
-  "notes": "Consulta de atualização com estado da versão, Discord na Home e detecção de pastas locais."
+  "version": "0.2.2",
+  "setup_sha256": "827d0ea6e73e92d4af9eb707ce6b6428d6d8073ab62a6c9fdeca5b4c23fb440c",
+  "app_sha256": "c8b53fb873bf88145c2094ab80c19b5522af81db3416bf7c252fa10ecd8c8502",
+  "notes": "Consulta oficial ao GitHub Contents e card estável durante verificação."
 }

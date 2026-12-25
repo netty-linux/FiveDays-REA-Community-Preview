@@ -40,7 +40,7 @@ let checkingUpdate=false;
 async function checkCommunityUpdate(){
  if(checkingUpdate)return;checkingUpdate=true;
  const card=c('updateCard'),button=c('checkUpdate'),status=c('updateStatus'),detail=c('updateDetail'),download=c('updateDownload');
- button.disabled=true;button.textContent='Consultando…';card.dataset.state='checking';status.textContent='Verificando atualização…';detail.textContent='Consultando o GitHub oficial.';download.hidden=true;download.removeAttribute('href');
+ button.disabled=true;button.setAttribute('aria-busy','true');card.dataset.state='checking';status.textContent='Verificando atualização…';detail.textContent='Consultando GitHub…';download.hidden=true;download.removeAttribute('href');
  let timer;
  try{
   const r=await Promise.race([pywebview.api.check_update(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),15000)})]);
@@ -49,8 +49,8 @@ async function checkCommunityUpdate(){
   status.textContent=r.available?'Nova versão disponível':r.status==='ahead'?'Versão local mais recente':'Você está na última versão';
   detail.textContent='Instalada: '+r.installed+' · GitHub: '+r.version;
   if(r.available&&typeof r.download==='string'&&r.download.startsWith('https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/tags/community-preview-v')){download.href=r.download;download.title='SHA-256 do instalador: '+r.sha256;download.hidden=false;}
- }catch(e){card.dataset.state='error';status.textContent='Falha na verificação';detail.textContent='Confira sua conexão e tente novamente.';}
- finally{clearTimeout(timer);checkingUpdate=false;button.disabled=false;button.textContent='Verificar';}
+ }catch(e){card.dataset.state='error';status.textContent='Falha na verificação';detail.textContent='Sem conexão. Tente novamente.';}
+ finally{clearTimeout(timer);checkingUpdate=false;button.disabled=false;button.removeAttribute('aria-busy');}
 }
 c('checkUpdate').onclick=checkCommunityUpdate;
 c('trainingOpt').onchange=async()=>{let r=await pywebview.api.training_preference(c('trainingOpt').checked);if(!r.ok)c('setupProgress').textContent='Preferência não salva.'};

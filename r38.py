@@ -6,7 +6,7 @@ import model_install
 ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
 ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 DATA=ROOT/'local-data'
-CURRENT_VERSION="0.2.1"
+CURRENT_VERSION="0.2.2"
 def learning():
     return dict(rounds=0,steps=0,registry=0,recent=0,legacy=0,lessons=0,models=len(catalog()),rows=[],warnings=['Esta edição comunitária não inclui pesos ajustados, checkpoints ou histórico privado.'],updated=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),snapshot='Community Preview: sem histórico de treinamento local')
 class Bridge:
@@ -51,15 +51,19 @@ class Bridge:
     def model_install_progress(self):return self._install_status
     def check_update(self):
         try:
-            import urllib.request, urllib.parse, re
-            url="https://raw.githubusercontent.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/main/update-manifest.json"
-            req=urllib.request.Request(url,headers={"User-Agent":"FiveDays-Community-Preview/"+CURRENT_VERSION,"Accept":"application/json","Cache-Control":"no-cache"})
-            with urllib.request.urlopen(req,timeout=12) as response:
+            import urllib.request, urllib.parse, re, base64
+            url="https://api.github.com/repos/vhdepaula062-ai/FiveDays-REA-Community-Preview/contents/update-manifest.json?ref=main"
+            req=urllib.request.Request(url,headers={"User-Agent":"FiveDays-Community-Preview/"+CURRENT_VERSION,"Accept":"application/vnd.github+json","Cache-Control":"no-cache"})
+            with urllib.request.urlopen(req,timeout=10) as response:
                 final=urllib.parse.urlparse(response.geturl())
-                if final.scheme!="https" or final.hostname!="raw.githubusercontent.com":raise ValueError("Origem diferente")
-                raw=response.read(16001)
-            if len(raw)>16000:raise ValueError("Manifesto excede o limite")
-            d=json.loads(raw.decode("utf-8-sig"));version=d["version"];sha=d["setup_sha256"]
+                if final.scheme!="https" or final.hostname!="api.github.com":raise ValueError("Origem diferente")
+                raw=response.read(64001)
+            if len(raw)>64000:raise ValueError("Resposta excede o limite")
+            envelope=json.loads(raw.decode("utf-8"))
+            if envelope.get("path")!="update-manifest.json" or envelope.get("encoding")!="base64" or not isinstance(envelope.get("content"),str):raise ValueError("Resposta incompatível")
+            payload=base64.b64decode("".join(envelope["content"].split()),validate=True)
+            if len(payload)>16000:raise ValueError("Manifesto excede o limite")
+            d=json.loads(payload.decode("utf-8-sig"));version=d["version"];sha=d["setup_sha256"]
             if not isinstance(version,str) or not re.fullmatch(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}",version) or not isinstance(sha,str) or not re.fullmatch(r"[0-9a-fA-F]{64}",sha):raise ValueError("Manifesto inválido")
             installed=tuple(map(int,CURRENT_VERSION.split(".")));remote=tuple(map(int,version.split(".")))
             status="available" if remote>installed else "current" if remote==installed else "ahead"

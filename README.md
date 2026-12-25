@@ -1,4 +1,4 @@
-# FiveDays REA — Community Preview 0.2.1
+# FiveDays REA — Community Preview 0.2.2
 
 Prévia experimental para testar o chat local, a interface R38, a organização manual de projetos, a biblioteca de texto e a revisão/relatório manual. **Não é a edição privada completa**. Não inclui automação de pentest, execução de código gerado, ferramentas externas, histórico, pesos treinados, dados, credenciais, modelos ou runtime do computador do mantenedor.
 
@@ -48,7 +48,7 @@ As quatro imagens abaixo são capturas da interface realmente renderizada a part
 
 ### 0. Modelos na primeira abertura
 
-Use o checklist do instalador ou o diálogo da Community Preview quando não houver modelo de conversa. O programa também permite abrir **Catálogo IA → Gerenciar modelos**, localizar apenas uma pasta escolhida, verificar os hashes, selecionar todos os modelos curados ou apenas um. A Home exibe o estado da versão instalada e o botão para o Discord da comunidade. A consulta usa o manifesto público oficial e indica se esta é a última versão, se existe atualização ou se a conexão falhou. A Home consulta a versão do repositório oficial, notifica se houver atualização e oferece o download do instalador; não troca o executável automaticamente.
+Use o checklist do instalador ou o diálogo da Community Preview quando não houver modelo de conversa. O programa também permite abrir **Catálogo IA → Gerenciar modelos**, localizar apenas uma pasta escolhida, verificar os hashes, selecionar todos os modelos curados ou apenas um. A Home exibe o estado da versão instalada e o botão para o Discord da comunidade. A consulta usa a API oficial do GitHub Contents, sem autenticação, evitando o cache desatualizado do CDN raw; a interface indica se esta é a última versão, se existe atualização ou se a conexão falhou. A Home consulta a versão do repositório oficial, notifica se houver atualização e oferece o download do instalador; não troca o executável automaticamente.
 
 ![Checklist de modelos com dados simulados](docs/04-checklist.jpg)
 
@@ -97,4 +97,4 @@ Build do aplicativo e verificações simuladas de resposta/continuação realiza
 Fonte do aplicativo disponível para avaliação. A licença específica do código do projeto será definida pelo mantenedor antes da distribuição aberta formal. As licenças dos componentes de terceiros permanecem independentes. Não envie credenciais, dados pessoais, arquivos de clientes ou pesos em issues.
 
 
-SHA-256 do executável desta prévia: d93bf33520973db5dc488961034892d7c116889d09d310e48fc7b4ad259fada0
+SHA-256 do executável desta prévia: c8b53fb873bf88145c2094ab80c19b5522af81db3416bf7c252fa10ecd8c8502

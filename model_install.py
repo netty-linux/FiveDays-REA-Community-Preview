@@ -16,7 +16,8 @@ def model_path(m):return BASE/('embedding' if m['kind']=='embedding' else 'model
 def existing_source(m,folder):
     roots=[]
     if folder:roots.append(Path(folder))
-    if os.environ.get('LOCALAPPDATA'):roots.append(Path(os.environ['LOCALAPPDATA'])/'FiveDaysCommunity-0.2'/'local-models')
+    if os.environ.get('LOCALAPPDATA'):
+        roots.extend(Path(os.environ['LOCALAPPDATA'])/v/'local-models' for v in ('FiveDaysCommunity-0.2.1','FiveDaysCommunity-0.2'))
     roots.append(ROOT.parent/'FiveDays-REA'/'local-models')
     group='embedding' if m['kind']=='embedding' else 'models'
     for root in roots:

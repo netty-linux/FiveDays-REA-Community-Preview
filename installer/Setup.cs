@@ -21,7 +21,7 @@ namespace FiveDaysCommunitySetup {
     static class Program {
         public const string ModelSha="cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046";
         public const string RuntimeSha="3b6f60586da145371cea04ed3a1d02dea58122b4cc33a5885e304194663d7b13";
-        public const string AppSha="fb0b9b327b0fdfa26491d3459c9b2dce40fa0becaf8811ecb4a1ec8e5d635819";
+        public const string AppSha="d93bf33520973db5dc488961034892d7c116889d09d310e48fc7b4ad259fada0";
         public const string AppName="FiveDays Community Preview.exe";
         public const string ModelName="qwen2.5-coder-1.5b-instruct-q4_k_m.gguf";
         static readonly string ExpectedAppSha=AppSha.Replace(" ","");
@@ -32,7 +32,14 @@ namespace FiveDaysCommunitySetup {
             using(var reader=new StreamReader(stream))return new JavaScriptSerializer().Deserialize<ModelItem[]>(reader.ReadToEnd());
         }
         public static string InstalledPath(string root,ModelItem m){return Path.Combine(root,"local-models",m.kind=="embedding"?"embedding":"models",m.file);}
-        public static string FoundPath(string folder,ModelItem m){return String.IsNullOrWhiteSpace(folder)?null:Path.Combine(folder,m.file);}
+        public static string FoundPath(string folder,ModelItem m){
+            string group=m.kind=="embedding"?"embedding":"models";
+            var roots=new List<string>(); if(!String.IsNullOrWhiteSpace(folder))roots.Add(folder);
+            roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunity-0.2","local-models"));
+            foreach(var root in roots)foreach(var path in new[]{Path.Combine(root,m.file),Path.Combine(root,group,m.file),Path.Combine(root,"local-models",group,m.file)})
+                if(File.Exists(path))return path;
+            return null;
+        }
         static string Hash(Stream s){ using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-","").ToLowerInvariant(); }
         static string HashFile(string s){using(var f=File.OpenRead(s))return Hash(f);}
         static Stream Payload(){var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("FiveDaysPayload");if(s==null)throw new IOException("Pacote interno ausente.");return s;}
@@ -152,11 +159,11 @@ namespace FiveDaysCommunitySetup {
         readonly ModelItem[] entries=Program.Models();
         readonly BackgroundWorker worker=new BackgroundWorker();
         public SetupWindow(){
-            Text="FiveDays REA - Community Preview 0.2";ClientSize=new Size(760,600);MinimumSize=new Size(770,640);StartPosition=FormStartPosition.CenterScreen;
+            Text="FiveDays REA - Community Preview 0.2.1";ClientSize=new Size(760,600);MinimumSize=new Size(770,640);StartPosition=FormStartPosition.CenterScreen;
             BackColor=Color.FromArgb(16,24,32);ForeColor=Color.White;Font=new Font("Segoe UI",10);
             var title=new Label(){Text="FiveDays REA",Font=new Font("Segoe UI",25,FontStyle.Bold),ForeColor=Color.FromArgb(102,222,238),AutoSize=true,Location=new Point(25,20)};
             var desc=new Label(){Text="Selecione os modelos oficiais para instalar. O aplicativo já está embutido.\r\nDownloads são confirmados abaixo, com SHA-256 verificado. Um modelo de conversa por vez.",Location=new Point(28,67),Size=new Size(700,55)};
-            folder.Location=new Point(28,130);folder.Width=544;folder.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunity-0.2");
+            folder.Location=new Point(28,130);folder.Width=544;folder.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunity-0.2.1");
             browse.Text="Pasta de destino";browse.Location=new Point(582,128);browse.Width=149;browse.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha uma pasta dedicada de instalação";if(d.ShowDialog()==DialogResult.OK){folder.Text=d.SelectedPath;Draw();}}};
             locate.Text="Localizar GGUFs";locate.Location=new Point(28,168);locate.Width=162;locate.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha a pasta que contém os GGUFs; somente nomes do catálogo serão consultados.";if(d.ShowDialog()==DialogResult.OK){sourceFolder=d.SelectedPath;sourceText.Text="Pasta selecionada";Draw();}}};
             all.Text="Todos";all.Location=new Point(200,168);all.Width=100;all.Click+=(a,b)=>{bool mark=models.CheckedItems.Count<entries.Length;for(int i=0;i<entries.Length;i++)models.SetItemChecked(i,mark||IsPresent(entries[i]));UpdateTotal();};

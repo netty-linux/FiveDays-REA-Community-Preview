@@ -6,6 +6,7 @@ import model_install
 ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
 ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 DATA=ROOT/'local-data'
+CURRENT_VERSION="0.2.1"
 def learning():
     return dict(rounds=0,steps=0,registry=0,recent=0,legacy=0,lessons=0,models=len(catalog()),rows=[],warnings=['Esta edição comunitária não inclui pesos ajustados, checkpoints ou histórico privado.'],updated=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),snapshot='Community Preview: sem histórico de treinamento local')
 class Bridge:
@@ -50,15 +51,21 @@ class Bridge:
     def model_install_progress(self):return self._install_status
     def check_update(self):
         try:
-            import urllib.request
+            import urllib.request, urllib.parse, re
             url="https://raw.githubusercontent.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/main/update-manifest.json"
-            with urllib.request.urlopen(url,timeout=10) as r:
-                if not r.geturl().startswith("https://"):raise ValueError()
-                d=json.loads(r.read(16000))
-            version=d["version"];sha=d["setup_sha256"];parts=version.split(".")
-            if len(parts)!=3 or not all(x.isdigit() for x in parts) or len(sha)!=64 or any(x not in "0123456789abcdef" for x in sha.lower()):raise ValueError()
-            return dict(ok=True,available=tuple(map(int,parts))>(0,2,0),version=version,sha256=sha)
-        except Exception:return dict(ok=False,error="Não foi possível consultar. Tente novamente quando houver conexão.")
+            req=urllib.request.Request(url,headers={"User-Agent":"FiveDays-Community-Preview/"+CURRENT_VERSION,"Accept":"application/json","Cache-Control":"no-cache"})
+            with urllib.request.urlopen(req,timeout=12) as response:
+                final=urllib.parse.urlparse(response.geturl())
+                if final.scheme!="https" or final.hostname!="raw.githubusercontent.com":raise ValueError("Origem diferente")
+                raw=response.read(16001)
+            if len(raw)>16000:raise ValueError("Manifesto excede o limite")
+            d=json.loads(raw.decode("utf-8-sig"));version=d["version"];sha=d["setup_sha256"]
+            if not isinstance(version,str) or not re.fullmatch(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}",version) or not isinstance(sha,str) or not re.fullmatch(r"[0-9a-fA-F]{64}",sha):raise ValueError("Manifesto inválido")
+            installed=tuple(map(int,CURRENT_VERSION.split(".")));remote=tuple(map(int,version.split(".")))
+            status="available" if remote>installed else "current" if remote==installed else "ahead"
+            download="https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/tags/community-preview-v"+version+"/FiveDays%20Community%20Setup.exe"
+            return dict(ok=True,available=status=="available",status=status,installed=CURRENT_VERSION,version=version,sha256=sha,download=download)
+        except Exception:return dict(ok=False,installed=CURRENT_VERSION,error="Não foi possível consultar o GitHub. Confira a conexão e tente novamente.")
     def learning(self):return learning()
     def load(self,name):
         if not self._lock.acquire(blocking=False):return dict(ok=False,error='Aguarde a operação atual.')

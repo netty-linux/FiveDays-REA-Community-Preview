@@ -14,9 +14,17 @@ def digest(path):
     return h.hexdigest()
 def model_path(m):return BASE/('embedding' if m['kind']=='embedding' else 'models')/m['file']
 def existing_source(m,folder):
-    if not folder:return None
-    q=Path(folder)/m['file']
-    return q if q.is_file() and not q.is_symlink() else None
+    roots=[]
+    if folder:roots.append(Path(folder))
+    if os.environ.get('LOCALAPPDATA'):roots.append(Path(os.environ['LOCALAPPDATA'])/'FiveDaysCommunity-0.2'/'local-models')
+    roots.append(ROOT.parent/'FiveDays-REA'/'local-models')
+    group='embedding' if m['kind']=='embedding' else 'models'
+    for root in roots:
+        for q in (root/m['file'],root/group/m['file'],root/'local-models'/group/m['file']):
+            try:
+                if q.is_file() and not q.is_symlink() and q.resolve()!=model_path(m).resolve():return q
+            except OSError:continue
+    return None
 def inventory(folder=None):
     out=[]
     for m in MODELS:

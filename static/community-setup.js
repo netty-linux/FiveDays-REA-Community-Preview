@@ -20,7 +20,7 @@ function updateTotal(){
 }
 async function openSetup(auto=false){
  const r=await pywebview.api.model_options();choiceModels=r.models||[];setupRuntime=Boolean(r.runtime);if(auto&&setupRuntime&&choiceModels.some(m=>m.installed&&m.kind==='chat'))return;
- chosen=new Set(choiceModels.filter(m=>m.id==='qwen15'&&!m.installed).map(m=>m.id));c('trainingOpt').checked=Boolean(r.contribute);drawChoices();c('modelSetup').showModal()
+ chosen=new Set(choiceModels.filter(m=>m.found&&!m.installed).map(m=>m.id));if(!chosen.size&&!choiceModels.some(m=>m.kind==='chat'&&m.installed))chosen.add('qwen15');c('trainingOpt').checked=Boolean(r.contribute);drawChoices();c('modelSetup').showModal()
 }
 c('openModelSetup').onclick=()=>{c('catalog').close();openSetup()};
 c('setupClose').onclick=()=>{if(!setupBusy)c('modelSetup').close()};
@@ -36,7 +36,22 @@ c('setupConfirm').onclick=async()=>{
  catch{c('setupProgress').textContent='Não foi possível preparar os modelos. Consulte o guia.'}
  finally{clearInterval(timer);setupBusy=false;c('setupClose').disabled=false;c('setupLocate').disabled=false;c('setupAll').disabled=false;updateTotal()}
 };
-async function checkCommunityUpdate(){c('updateStatus').textContent='Consultando versão...';try{const r=await pywebview.api.check_update();if(r.ok){c('updateStatus').textContent=r.available?'Atualização disponível: '+r.version:'Versão atual: 0.2.0';c('updateDownload').hidden=!r.available;c('updateDownload').title=r.available?'SHA-256 do instalador: '+r.sha256:''}else c('updateStatus').textContent=r.error}catch{c('updateStatus').textContent='Consulta indisponível.'}}
+let checkingUpdate=false;
+async function checkCommunityUpdate(){
+ if(checkingUpdate)return;checkingUpdate=true;
+ const card=c('updateCard'),button=c('checkUpdate'),status=c('updateStatus'),detail=c('updateDetail'),download=c('updateDownload');
+ button.disabled=true;button.textContent='Consultando…';card.dataset.state='checking';status.textContent='Verificando atualização…';detail.textContent='Consultando o GitHub oficial.';download.hidden=true;download.removeAttribute('href');
+ let timer;
+ try{
+  const r=await Promise.race([pywebview.api.check_update(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),15000)})]);
+  if(!r||!r.ok)throw new Error(r?.error||'Não foi possível consultar o GitHub.');
+  card.dataset.state=r.status||'current';
+  status.textContent=r.available?'Nova versão disponível':r.status==='ahead'?'Versão local mais recente':'Você está na última versão';
+  detail.textContent='Instalada: '+r.installed+' · GitHub: '+r.version;
+  if(r.available&&typeof r.download==='string'&&r.download.startsWith('https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/tags/community-preview-v')){download.href=r.download;download.title='SHA-256 do instalador: '+r.sha256;download.hidden=false;}
+ }catch(e){card.dataset.state='error';status.textContent='Falha na verificação';detail.textContent='Confira sua conexão e tente novamente.';}
+ finally{clearTimeout(timer);checkingUpdate=false;button.disabled=false;button.textContent='Verificar';}
+}
 c('checkUpdate').onclick=checkCommunityUpdate;
 c('trainingOpt').onchange=async()=>{let r=await pywebview.api.training_preference(c('trainingOpt').checked);if(!r.ok)c('setupProgress').textContent='Preferência não salva.'};
 window.addEventListener('pywebviewready',()=>{openSetup(true).catch(()=>{});checkCommunityUpdate()});

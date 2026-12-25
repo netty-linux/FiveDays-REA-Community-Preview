@@ -42,6 +42,33 @@ Sugestão inicial: 8 GB de RAM, Windows x64 e pelo menos 4 GB de espaço livre. 
 - Runtime CPU: [llama.cpp b10661](https://github.com/ggml-org/llama.cpp/releases/tag/b10661). Baixe llama-b10661-bin-win-cpu-x64.zip, confira SHA-256 3b6f60586da145371cea04ed3a1d02dea58122b4cc33a5885e304194663d7b13 ([atestação oficial](https://github.com/ggml-org/llama.cpp/attestations/43506547)) e extraia todos os arquivos do runtime em local-models/runtime/ de modo que llama-server.exe esteja diretamente nessa pasta.
 - Qwen é distribuído sob Apache-2.0; llama.cpp sob MIT. Os downloads são feitos diretamente dos distribuidores, não são incluídos neste repositório.
 
+## Como usar: guia visual
+
+As três imagens abaixo são capturas da interface realmente renderizada a partir do frontend da edição pública, com **modelo, RAM e resposta simulados**. Não representam uma inferência real nem dados da instalação privada.
+
+### 1. Home
+Abra o FiveDays após a instalação. Na lateral esquerda, encontre **IA Local**, **Engine Talking** e **Catálogo IA**.
+
+![Home da Community Preview](docs/01-home.jpg)
+
+### 2. Catálogo IA e modelo inicial
+Clique em **Catálogo IA**, selecione Qwen2.5 Coder 1.5B. Se estiver ausente, execute o instalador ou siga o [guia de modelos](MODELOS.md). Em IA Local/Engine Talking, atualize, escolha o modelo e confirme **Carregar**.
+
+![Catálogo IA em demonstração](docs/02-catalogo.jpg)
+
+### 3. Engine Talking
+Selecione o modelo carregado, escreva sua pergunta no campo inferior e envie. Clique em **Copiar resposta** para copiar o texto. Se o limite de geração for atingido, utilize **Continuar resposta**.
+
+![Engine Talking com um exemplo simulado](docs/03-engine-talking.jpg)
+
+### Outros recursos da prévia
+- **Projetos**: crie um cadastro de projeto de exemplo, referência e anotações. Não há análise automática de alvos.
+- **Criação**: prepare e compare rascunhos de código como texto; revise antes de usar.
+- **Biblioteca local**: guarde notas ou documentos textuais de teste, sem conteúdo confidencial.
+- **Relatórios/Exportação**: salve os registros textuais que você selecionar.
+
+O código-fonte da prévia está em `r38.py`, `localchat.py`, `static/` e `installer/Setup.cs`. O executável portátil e o instalador estão na raiz. Os outros módulos e pesos privados não estão distribuídos.
+
 ## Teste sugerido
 - Abra sem modelo: a interface deve indicar que ainda não há modelo.
 - Prepare o modelo, atualize o catálogo e confirme o carregamento.

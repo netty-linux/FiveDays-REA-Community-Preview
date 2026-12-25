@@ -75,6 +75,13 @@ O código-fonte da prévia está em `r38.py`, `localchat.py`, `static/` e `insta
 - Pergunte: quanto é 19 + 24? Deve haver texto legível. Peça uma explicação e verifique Copiar; se o limite for atingido, utilize Continuar resposta.
 - Crie um projeto de exemplo sem dados reais e salve uma anotação. Registre problema, passos, versão, RAM e CPU aproximadas, sem expor arquivos pessoais.
 
+## Treinamento comunitário (opcional)
+
+- [TREINAMENTO.md](TREINAMENTO.md): metodologia, testes de retenção, privacidade e contribuição revisada.
+- [training-plan.json](training-plan.json): plano declarativo para LLMs. Não inicia treinamento/cloud ou uploads automaticamente.
+
+A instalação não concede acesso ao restante do computador. Cada contribuição é voluntária, selecionada e revisada antes do envio.
+
 ## Estado da validação
 Build do aplicativo e verificações simuladas de resposta/continuação realizados; instalação completa em um PC limpo e uma resposta real do modelo de 1.5B não foram validadas. Esta é uma prévia de teste, não uma versão estável. O modelo leve é base oficial; não contém o treinamento privado FiveDays.
 

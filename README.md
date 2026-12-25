@@ -2,6 +2,18 @@
 
 Prévia experimental para testar o chat local, a interface R38, a organização manual de projetos, a biblioteca de texto e a revisão/relatório manual. **Não é a edição privada completa**. Não inclui automação de pentest, execução de código gerado, ferramentas externas, histórico, pesos treinados, dados, credenciais, modelos ou runtime do computador do mantenedor.
 
+## Instalar pelo CMD usando Git
+
+```cmd
+git clone https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview.git
+cd FiveDays-REA-Community-Preview
+```
+
+Ou envie a uma LLM: **Instale o FiveDays para mim a partir deste repositório e siga o arquivo LLM-INSTALL.md.**
+
+- [Guia de instalação assistida por LLM](LLM-INSTALL.md)
+- [Modelos locais, fontes oficiais e compatibilidade](MODELOS.md)
+
 ## Primeiro uso (Windows 10/11 x64)
 
 1. Baixe o ZIP do repositório e extraia tudo em uma pasta gravável no seu computador.

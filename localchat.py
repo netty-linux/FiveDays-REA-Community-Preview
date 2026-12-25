@@ -1,14 +1,13 @@
 # Engine Talking — standalone chat and read-only report viewer.
 # No integration with pentest, shell, external tools or other applications.
 import os, sys, json, socket, secrets, time, threading, subprocess, urllib.request, hashlib
+from model_install import MODELS as APPROVED
 from pathlib import Path
 
 ROOT = (Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent) / "local-models"
 RUNTIME = ROOT / "runtime" / "llama-server.exe"
-MODELS = [
- ("Qwen2.5 Coder 1.5B", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"),
-]
-MODEL_SHA = "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046" 
+MODELS=[(m['name'],m['file']) for m in APPROVED if m['kind']=='chat']
+MODEL_HASH={m['name']:m['sha'] for m in APPROVED if m['kind']=='chat'}
 EMBEDDING = ROOT / "embedding" / "Qwen3-Embedding-0.6B-Q8_0.gguf"
 def catalog():
     return {name: ROOT / "models" / filename for name, filename in MODELS
@@ -38,7 +37,7 @@ class LocalChat:
         h=hashlib.sha256()
         with paths[name].open('rb') as payload:
             for chunk in iter(lambda:payload.read(1024*1024),b''):h.update(chunk)
-        if h.hexdigest()!=MODEL_SHA:raise RuntimeError("O modelo não corresponde ao arquivo oficial. Confira o SHA-256 do guia.")
+        if h.hexdigest()!=MODEL_HASH[name]:raise RuntimeError("O modelo não corresponde ao arquivo oficial. Confira o SHA-256 do guia.")
         self.stop()
         with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as s:
             s.bind(("127.0.0.1",0)); self.port=s.getsockname()[1]

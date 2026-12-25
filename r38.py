@@ -2,6 +2,7 @@ import sys,json,hashlib,threading,datetime
 from pathlib import Path
 import webview
 from localchat import LocalChat,catalog,EMBEDDING,RUNTIME
+import model_install
 ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
 ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 DATA=ROOT/'local-data'
@@ -9,13 +10,55 @@ def learning():
     return dict(rounds=0,steps=0,registry=0,recent=0,legacy=0,lessons=0,models=len(catalog()),rows=[],warnings=['Esta edição comunitária não inclui pesos ajustados, checkpoints ou histórico privado.'],updated=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),snapshot='Community Preview: sem histórico de treinamento local')
 class Bridge:
     def __init__(self):
-        self._engine=LocalChat();self._lock=threading.Lock();self._window=None;self._maximized=False
+        self._engine=LocalChat();self._lock=threading.Lock();self._window=None;self._maximized=False;self._source_models=None;self._install_status=dict(state="idle",file="",percent=0)
     def models(self):
         models=[]
         for title,path in catalog().items():
             try:models.append(dict(name=title,size=round(path.stat().st_size/1024**3,2),loaded=self._engine.name==title))
             except OSError:pass
         return dict(models=models,embedding=EMBEDDING.is_file(),runtime=RUNTIME.is_file(),active=self._engine.name or '')
+    def model_options(self):
+        pref=DATA/'contribution-preference.json'
+        try:enabled=json.loads(pref.read_text('utf-8')).get('voluntary_examples') is True
+        except Exception:enabled=False
+        return dict(models=model_install.inventory(self._source_models),runtime=RUNTIME.is_file(),contribute=enabled)
+    def training_preference(self,enabled):
+        if type(enabled) is not bool:return dict(ok=False)
+        try:
+            if DATA.is_symlink():raise ValueError()
+            DATA.mkdir(exist_ok=True);target=DATA/'contribution-preference.json'
+            if target.is_symlink():raise ValueError()
+            target.write_text(json.dumps({'voluntary_examples':enabled,'automatic_collection':False,'automatic_upload':False}),'utf-8')
+            return dict(ok=True)
+        except Exception:return dict(ok=False)
+    def locate_models(self):
+        if self._window is None:return dict(ok=False)
+        paths=self._window.create_file_dialog(webview.FileDialog.FOLDER,allow_multiple=False)
+        if not paths:return dict(ok=False)
+        self._source_models=str(paths[0])
+        return dict(ok=True,models=model_install.inventory(self._source_models))
+    def install_models(self,ids):
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error="Aguarde a operação atual.")
+        try:
+            self._install_status=dict(state="preparando",file="",percent=0)
+            def progress(state,file,percent):self._install_status=dict(state=state,file=file,percent=percent)
+            return model_install.install(ids,self._source_models,progress)
+        except Exception as e:return dict(ok=False,error=str(e)[:300])
+        finally:
+            self._install_status=dict(state="idle",file="",percent=0)
+            self._lock.release()
+    def model_install_progress(self):return self._install_status
+    def check_update(self):
+        try:
+            import urllib.request
+            url="https://raw.githubusercontent.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/main/update-manifest.json"
+            with urllib.request.urlopen(url,timeout=10) as r:
+                if not r.geturl().startswith("https://"):raise ValueError()
+                d=json.loads(r.read(16000))
+            version=d["version"];sha=d["setup_sha256"];parts=version.split(".")
+            if len(parts)!=3 or not all(x.isdigit() for x in parts) or len(sha)!=64 or any(x not in "0123456789abcdef" for x in sha.lower()):raise ValueError()
+            return dict(ok=True,available=tuple(map(int,parts))>(0,2,0),version=version,sha256=sha)
+        except Exception:return dict(ok=False,error="Não foi possível consultar. Tente novamente quando houver conexão.")
     def learning(self):return learning()
     def load(self,name):
         if not self._lock.acquire(blocking=False):return dict(ok=False,error='Aguarde a operação atual.')
@@ -181,7 +224,7 @@ class Bridge:
         self._engine.stop();return True
 if __name__=='__main__':
     if '--self-test' in sys.argv:
-        b=Bridge();m=b.models();l=b.learning();assert len(m['models'])<=1 and l['rounds']==0 and l['steps']==0
+        b=Bridge();m=b.models();l=b.learning();assert len(m['models'])<=4 and l['rounds']==0 and l['steps']==0
         print(json.dumps(dict(models=len(m['models']),rounds=l['rounds'],steps=l['steps'],recent=l['recent'],registry=l['registry'],lessons=l['lessons'],warnings=l['warnings']),ensure_ascii=False))
     else:
         b=Bridge();win=webview.create_window('FiveDays REA - Community Preview | Workspace',str(ASSETS/'index.html'),js_api=b,width=1300,height=810,min_size=(900,640),background_color='#101419',text_select=True,frameless=True,easy_drag=False)

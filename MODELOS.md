@@ -1,16 +1,20 @@
 # Modelos locais — FiveDays REA
 
-## Comece pelo modelo leve da Community Preview 0.1
+## Comece pelo modelo leve da Community Preview 0.2
 
-O Qwen2.5 Coder 1.5B Instruct Q4_K_M é o único modelo registrado nesta prévia. O download oficial tem aproximadamente 1,12 GB. Uma máquina com 8 GB de RAM é um ponto de partida estimado (a velocidade e a memória real variam).
+O Qwen2.5 Coder 1.5B Instruct Q4_K_M é o modelo recomendado nesta prévia. O download oficial tem aproximadamente 1,12 GB. Uma máquina com 8 GB de RAM é um ponto de partida estimado (a velocidade e a memória real variam).
 
 1. Execute o script `PrepararModelos.ps1` seguindo o [README](README.md), ou obtenha o [GGUF oficial da Qwen](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/blob/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf).
 2. Salve `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` em `local-models/models/`. Confira SHA-256 `cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046`.
 3. Abra o programa, vá em **IA Local → Atualizar**, selecione o modelo, confirme **Carregar** e teste no Engine Talking.
 
+## Instalação dos modelos curados
+
+No instalador ou em Catálogo IA → Gerenciar modelos, selecione os modelos, revise o total em GB e autorize o download. Se já tem o GGUF em outra pasta, use Localizar pasta de GGUFs. Os arquivos devem ter o nome e SHA-256 oficiais definidos em [models-approved.json](static/models-approved.json). Arquivo encontrado não significa inferência validada. O embedding não é modelo de conversa.
+
 ## Referências públicas dos modelos do FiveDays principal
 
-As fontes abaixo são dos modelos de base utilizados ou avaliados no projeto principal. Os tamanhos são dos artefatos locais históricos, não garantia da versão disponível hoje. As quantizações privadas e os pesos ajustados não foram publicados. **Não baixe todos para testar a Community Preview 0.1:** apenas o modelo de 1.5B acima está registrado nesta versão. A inclusão de outros modelos requer validação posterior.
+As fontes abaixo são dos modelos de base utilizados ou avaliados no projeto principal. Os tamanhos são dos artefatos locais históricos, não garantia da versão disponível hoje. As quantizações privadas e os pesos ajustados não foram publicados. **Você não precisa baixar todos.** O seletor 0.2 registra Qwen 1.5B, Qwen 7B, IBM Granite H-Micro, OLMoE e Qwen Embedding (arquivo vetorial opcional). As opções adicionais são experimentais e não foram validadas por inferência real nesta edição. Qwen3.5, DeepSeek e outros modelos privados continuam referências, não opções do instalador.
 
 | Modelo de referência | Tamanho local aproximado | Fonte oficial |
 |---|---:|---|

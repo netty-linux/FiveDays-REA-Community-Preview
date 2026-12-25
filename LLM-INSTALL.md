@@ -6,7 +6,7 @@ Envie ao seu assistente de programação ou computador:
 
 ## Opção mais simples: instalador único
 
-Baixe o [FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe), confira SHA-256 0802196e13baed3bf380e94ae073d69f66e019f68e8d4a8a92f44c2b82f2bc4f, explique ao usuário o download e peça que ele confirme a instalação na janela do Setup. Não é necessário usar CMD ou PowerShell. Confirme o modelo e teste o chat após a instalação.
+Baixe o [FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe), confira o SHA-256 em update-manifest.json, explique ao usuário o download e peça que ele selecione os modelos curados que o usuário escolher, confira os GB e confirme a instalação na janela do Setup. Não é necessário usar CMD ou PowerShell. Confirme o modelo e teste o chat após a instalação.
 
 ## Guia alternativo para o assistente (Git ou ZIP)
 

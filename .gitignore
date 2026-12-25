@@ -7,3 +7,6 @@ __pycache__/
 *.download
 runtime-staging-*/
 installer/payload.zip
+installer/payload-v02.zip
+installer/payload-v02-final.zip
+docs/*.png

@@ -1,4 +1,4 @@
-# FiveDays REA — Community Preview 0.1
+# FiveDays REA — Community Preview 0.2
 
 Prévia experimental para testar o chat local, a interface R38, a organização manual de projetos, a biblioteca de texto e a revisão/relatório manual. **Não é a edição privada completa**. Não inclui automação de pentest, execução de código gerado, ferramentas externas, histórico, pesos treinados, dados, credenciais, modelos ou runtime do computador do mantenedor.
 
@@ -7,12 +7,12 @@ Prévia experimental para testar o chat local, a interface R38, a organização 
 **[Baixar FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe)**
 
 1. Baixe o instalador e execute-o em Windows x64.
-2. Escolha a pasta de instalação. Clique **Instalar FiveDays**, confirme os downloads oficiais e aguarde a barra de progresso.
+2. Escolha a pasta de instalação e os modelos oficiais no checklist. O instalador indica os localizados, calcula os GB de download e cópia, e permite escolher uma pasta de GGUFs. Clique **Autorizar e instalar**, confirme a seleção e aguarde.
 3. Quando finalizar, clique **Abrir FiveDays**. Em IA Local, atualize a lista, selecione Qwen2.5 Coder 1.5B e clique **Carregar**. Depois use Engine Talking.
 
-O instalador inclui o aplicativo portátil e seus arquivos locais. Baixa somente os dois componentes grandes oficiais (modelo Qwen ~1,12 GB e runtime CPU llama.cpp) durante a primeira instalação, valida SHA-256 e não substitui arquivos existentes diferentes. Não exige Python, Git, CMD ou PowerShell dos testers. O download requer internet. Alguns sistemas podem precisar do [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) instalado.
+O instalador inclui o aplicativo portátil e seus arquivos locais. Baixa os modelos oficiais que você escolher (1,12 GB a cerca de 12,59 GB incluindo todos os opcionais) e o runtime CPU llama.cpp durante a primeira instalação, valida SHA-256 e não substitui arquivos existentes diferentes. Não exige Python, Git, CMD ou PowerShell dos testers. O download requer internet. Alguns sistemas podem precisar do [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) instalado.
 
-SHA-256 do instalador: 0802196e13baed3bf380e94ae073d69f66e019f68e8d4a8a92f44c2b82f2bc4f
+SHA-256 do instalador: consulte o manifesto público update-manifest.json.
 
 **Validação:** instalador compilado; teste interno do aplicativo embutido e hash aprovado. A instalação completa, download real e primeira resposta ainda precisam ser validados em um Windows limpo. O arquivo não possui assinatura digital comercial. Não desative proteções do Windows para executá-lo.
 
@@ -44,7 +44,13 @@ Sugestão inicial: 8 GB de RAM, Windows x64 e pelo menos 4 GB de espaço livre. 
 
 ## Como usar: guia visual
 
-As três imagens abaixo são capturas da interface realmente renderizada a partir do frontend da edição pública, com **modelo, RAM e resposta simulados**. Não representam uma inferência real nem dados da instalação privada.
+As quatro imagens abaixo são capturas da interface realmente renderizada a partir do frontend da edição pública, com **modelo, RAM e resposta simulados**. Não representam uma inferência real nem dados da instalação privada.
+
+### 0. Modelos na primeira abertura
+
+Use o checklist do instalador ou o diálogo da Community Preview quando não houver modelo de conversa. O programa também permite abrir **Catálogo IA → Gerenciar modelos**, localizar apenas uma pasta escolhida, verificar os hashes, selecionar todos os modelos curados ou apenas um. A Home consulta a versão do repositório oficial, notifica se houver atualização e oferece o download do instalador; não troca o executável automaticamente.
+
+![Checklist de modelos com dados simulados](docs/04-checklist.jpg)
 
 ### 1. Home
 Abra o FiveDays após a instalação. Na lateral esquerda, encontre **IA Local**, **Engine Talking** e **Catálogo IA**.
@@ -77,6 +83,8 @@ O código-fonte da prévia está em `r38.py`, `localchat.py`, `static/` e `insta
 
 ## Treinamento comunitário (opcional)
 
+- [Lora's training — evidências sintéticas revisadas](Lora%27s%20training/README.md): sete ZIPs de métricas e referências, sem adaptadores ou dados privados.
+
 - [TREINAMENTO.md](TREINAMENTO.md): metodologia, testes de retenção, privacidade e contribuição revisada.
 - [training-plan.json](training-plan.json): plano declarativo para LLMs. Não inicia treinamento/cloud ou uploads automaticamente.
 
@@ -89,4 +97,4 @@ Build do aplicativo e verificações simuladas de resposta/continuação realiza
 Fonte do aplicativo disponível para avaliação. A licença específica do código do projeto será definida pelo mantenedor antes da distribuição aberta formal. As licenças dos componentes de terceiros permanecem independentes. Não envie credenciais, dados pessoais, arquivos de clientes ou pesos em issues.
 
 
-SHA-256 do executável desta prévia: cdbbd6a37448ba91eda0711e32bf58d83b52c740f49f9aaa05dd146ccdcb43a0
+SHA-256 do executável desta prévia: fb0b9b327b0fdfa26491d3459c9b2dce40fa0becaf8811ecb4a1ec8e5d635819

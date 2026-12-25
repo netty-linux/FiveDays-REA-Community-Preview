@@ -1,5 +1,5 @@
 'use strict';
-const catalogLabels={'Qwen2.5 Coder 1.5B':'Programação geral e aprendizado'};
+const catalogLabels={'Qwen2.5 Coder 1.5B':'Programação geral e aprendizado','Qwen2.5 Coder 7B':'Programação geral','IBM Granite 4.0 H-Micro':'Assistente compacto','OLMoE 1B/7B':'Experimental'};
 function catalogSearchUrl(source,query){const q=query.trim();if(source==='hf')return 'https://huggingface.co/models'+(q?'?search='+encodeURIComponent(q):'');if(source==='github')return 'https://github.com/search?type=repositories&q='+encodeURIComponent((q?q+' ':'')+'GGUF model');return 'https://ollama.com/library'}
 function updateCatalogLink(){const source=document.getElementById('catalogSource').value;document.getElementById('catalogBrowse').href=catalogSearchUrl(source,document.getElementById('catalogQuery').value)}
 function drawCatalog(){
@@ -7,7 +7,7 @@ function drawCatalog(){
  const visible=inventory.filter(m=>m.name.toLowerCase().includes(filter));document.getElementById('catalogCount').textContent=visible.length+' de '+inventory.length+' modelos';
  function label(text,cls='fd-note'){const n=document.createElement('div');n.className=cls;n.textContent=text;return n}
  for(const m of visible){const card=document.createElement('div');card.className='fd-catalog-card';const title=label(m.name,'fd-catalog-model');const role=label(catalogLabels[m.name]||'Modelo conversacional');const detail=label(m.size.toFixed(2)+' GiB · RAM estimada '+(m.size*1.2+0.5).toFixed(1)+' GiB · GGUF');const license=label('Licença: consulte a fonte do modelo.');const state=label(m.loaded?'Carregado':'Arquivo localizado (hash não verificado nesta sessão).', 'fd-catalog-state');const select=document.createElement('button');select.type='button';select.textContent='Selecionar no painel';select.onclick=()=>{document.getElementById('modelSelect').value=m.name;document.getElementById('catalog').close();page('chat');status('chatStatus','Modelo selecionado. Confirme Carregar para iniciar.')};card.append(title,role,detail,license,state,select);target.append(card)}
- if(!visible.length)target.append(label('Nenhum modelo localizado. Siga o README e execute PrepararModelos.ps1 para baixar o Qwen oficial.'));
+ if(!visible.length)target.append(label('Nenhum modelo localizado. Use Gerenciar modelos para escolher os downloads oficiais.'));
 }
 async function refreshCatalogDialog(){drawCatalog();await updateRam();if(ramStats?.ok)document.getElementById('catalogRam').textContent=ramStats.total.toFixed(1)+' GiB de RAM · '+ramStats.available.toFixed(1)+' GiB disponíveis';await refreshModels();drawCatalog()}
 document.getElementById('catalogFilter').oninput=drawCatalog;

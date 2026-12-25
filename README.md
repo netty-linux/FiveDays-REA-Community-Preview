@@ -2,6 +2,20 @@
 
 Prévia experimental para testar o chat local, a interface R38, a organização manual de projetos, a biblioteca de texto e a revisão/relatório manual. **Não é a edição privada completa**. Não inclui automação de pentest, execução de código gerado, ferramentas externas, histórico, pesos treinados, dados, credenciais, modelos ou runtime do computador do mantenedor.
 
+## Baixar e instalar — um único executável
+
+**[Baixar FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe)**
+
+1. Baixe o instalador e execute-o em Windows x64.
+2. Escolha a pasta de instalação. Clique **Instalar FiveDays**, confirme os downloads oficiais e aguarde a barra de progresso.
+3. Quando finalizar, clique **Abrir FiveDays**. Em IA Local, atualize a lista, selecione Qwen2.5 Coder 1.5B e clique **Carregar**. Depois use Engine Talking.
+
+O instalador inclui o aplicativo portátil e seus arquivos locais. Baixa somente os dois componentes grandes oficiais (modelo Qwen ~1,12 GB e runtime CPU llama.cpp) durante a primeira instalação, valida SHA-256 e não substitui arquivos existentes diferentes. Não exige Python, Git, CMD ou PowerShell dos testers. O download requer internet. Alguns sistemas podem precisar do [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) instalado.
+
+SHA-256 do instalador: 0802196e13baed3bf380e94ae073d69f66e019f68e8d4a8a92f44c2b82f2bc4f
+
+**Validação:** instalador compilado; teste interno do aplicativo embutido e hash aprovado. A instalação completa, download real e primeira resposta ainda precisam ser validados em um Windows limpo. O arquivo não possui assinatura digital comercial. Não desative proteções do Windows para executá-lo.
+
 ## Instalar pelo CMD usando Git
 
 ```cmd

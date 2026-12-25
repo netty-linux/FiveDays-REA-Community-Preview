@@ -4,7 +4,11 @@ Envie ao seu assistente de programação ou computador:
 
 > Instale o FiveDays para mim a partir de https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview e siga o arquivo LLM-INSTALL.md.
 
-## Guia para o assistente
+## Opção mais simples: instalador único
+
+Baixe o [FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe), confira SHA-256 0802196e13baed3bf380e94ae073d69f66e019f68e8d4a8a92f44c2b82f2bc4f, explique ao usuário o download e peça que ele confirme a instalação na janela do Setup. Não é necessário usar CMD ou PowerShell. Confirme o modelo e teste o chat após a instalação.
+
+## Guia alternativo para o assistente (Git ou ZIP)
 
 1. Confirme Windows 10/11 x64, espaço livre (sugestão inicial: 4 GB) e RAM (sugestão inicial: 8 GB). Escolha uma pasta gravável com o usuário.
 2. Se Git estiver instalado, use no CMD:

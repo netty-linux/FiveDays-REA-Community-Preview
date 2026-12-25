@@ -1,0 +1,1 @@
+document.getElementById('winMin').onclick=()=>pywebview.api.window_control('minimize');document.getElementById('winMax').onclick=()=>pywebview.api.window_control('maximize');document.getElementById('winClose').onclick=()=>pywebview.api.window_control('close');

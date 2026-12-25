@@ -1,0 +1,8 @@
+local-models/
+local-data/
+build/
+__pycache__/
+*.pyc
+*.part
+*.download
+runtime-staging-*/

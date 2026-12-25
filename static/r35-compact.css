@@ -1,0 +1,20 @@
+/* Two compact, keyboard-accessible action menus. Only presentation. */
+#chat .chat-settings{grid-template-columns:minmax(180px,1fr) auto;align-items:end}
+#chat .chat-action-menu{position:relative;min-width:0;display:block;flex:0 0 auto;z-index:5;margin:0}
+#chat .chat-action-menu summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:92px;height:30px;padding:4px 10px 4px 12px;border-radius:999px;background:#142733;color:#e4eff5;border:1px solid #406472;cursor:pointer;font:500 11.5px var(--sans);user-select:none}
+#chat #modelActions summary{height:34px}
+#chat .chat-action-menu summary::-webkit-details-marker{display:none}
+#chat .chat-action-menu summary svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease}
+#chat .chat-action-menu[open] summary svg{transform:rotate(180deg)}
+#chat .chat-action-menu summary:hover,#chat .chat-action-menu[open] summary{border-color:#67e3f4;color:#e9faff;background:#1b3440}
+#chat .chat-action-menu summary:focus-visible{outline:2px solid #67e3f4;outline-offset:2px}
+#chat .chat-action-popover{display:none;position:absolute;right:0;top:calc(100% + 6px);width:max-content;min-width:156px;max-width:220px;background:#151b23;border:1px solid #344654;border-radius:9px;padding:5px;box-shadow:0 12px 30px #0009;z-index:13;gap:3px}
+#chat .chat-action-menu[open] .chat-action-popover{display:grid}
+#chat .chat-action-popover button,#chat .chat-toolbar .chat-action-popover button{width:100%;min-height:30px;padding:6px 9px;border-radius:5px;text-align:left;border:1px solid transparent;background:transparent;color:#dce5ee;font:500 12px var(--sans)}
+#chat .chat-action-popover button:hover:not(:disabled),#chat .chat-action-popover button:focus-visible{background:#192b34;border-color:#285564;color:#67e3f4}
+#chat .chat-action-popover button.primary{color:#67e3f4;font-weight:650}
+#chat .chat-settings{position:relative;z-index:7}
+#chat .chat-toolbar{position:relative;z-index:6;padding-bottom:2px;min-height:32px}
+@media(max-width:850px){#chat .chat-settings{grid-template-columns:minmax(0,1fr) auto}.chat-toolbar{flex-wrap:nowrap!important}.chat-action-popover{max-width:190px}}
+@media(prefers-reduced-motion:reduce){#chat .chat-action-menu summary svg{transition:none}}
+

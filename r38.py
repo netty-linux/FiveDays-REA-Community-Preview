@@ -1,0 +1,189 @@
+import sys,json,hashlib,threading,datetime
+from pathlib import Path
+import webview
+from localchat import LocalChat,catalog,EMBEDDING,RUNTIME
+ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
+ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
+DATA=ROOT/'local-data'
+def learning():
+    return dict(rounds=0,steps=0,registry=0,recent=0,legacy=0,lessons=0,models=len(catalog()),rows=[],warnings=['Esta edição comunitária não inclui pesos ajustados, checkpoints ou histórico privado.'],updated=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),snapshot='Community Preview: sem histórico de treinamento local')
+class Bridge:
+    def __init__(self):
+        self._engine=LocalChat();self._lock=threading.Lock();self._window=None;self._maximized=False
+    def models(self):
+        models=[]
+        for title,path in catalog().items():
+            try:models.append(dict(name=title,size=round(path.stat().st_size/1024**3,2),loaded=self._engine.name==title))
+            except OSError:pass
+        return dict(models=models,embedding=EMBEDDING.is_file(),runtime=RUNTIME.is_file(),active=self._engine.name or '')
+    def learning(self):return learning()
+    def load(self,name):
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error='Aguarde a operação atual.')
+        try:
+            if name not in catalog():return dict(ok=False,error='Modelo não localizado. Atualize o catálogo.')
+            self._engine.load(name);return dict(ok=True,active=name)
+        except Exception as e:return dict(ok=False,error=str(e)[:260])
+        finally:self._lock.release()
+    def unload(self):
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error='Aguarde a operação atual.')
+        try:self._engine.stop();return dict(ok=True)
+        finally:self._lock.release()
+    def answer(self,question,report=False,thinking="medium",continuation=""):
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error='Aguarde a operação atual.')
+        try:
+            q=str(question).strip()
+            if not q or len(q)>6000:return dict(ok=False,error='Informe texto de 1 até 6000 caracteres.')
+            if not self._engine.name:return dict(ok=False,error='Carregue um modelo local antes de enviar.')
+            if not isinstance(continuation,str) or len(continuation)>2800:return dict(ok=False,error="Trecho de continuação inválido.")
+            result=self._engine.answer_result(q,report=bool(report),thinking=thinking,continuation=continuation)
+            return dict(ok=True,model=self._engine.name,**result)
+        except Exception as e:return dict(ok=False,error=str(e)[:260])
+        finally:self._lock.release()
+    def save_report(self,content):
+        content=str(content)
+        if not content.strip() or len(content)>100000:return dict(ok=False,error='Relatório vazio ou muito longo.')
+        if self._window is None:return dict(ok=False,error='Janela indisponível.')
+        dialog_type=webview.FileDialog.SAVE if hasattr(webview,'FileDialog') else webview.SAVE_DIALOG
+        path=self._window.create_file_dialog(dialog_type,save_filename='FiveDays-R38-relatorio.txt')
+        if not path:return dict(ok=False,error='Operação cancelada.')
+        target=Path(path[0] if isinstance(path,(tuple,list)) else path)
+        if target.suffix.lower()!='.txt':target=target.with_suffix('.txt')
+        try:
+            with target.open('x',encoding='utf-8') as f:f.write(content)
+            return dict(ok=True,file=target.name)
+        except FileExistsError:return dict(ok=False,error='Arquivo já existe. Escolha outro nome.')
+        except OSError as e:return dict(ok=False,error=str(e)[:200])
+    def external_presence(self):
+        return dict(providers=[])
+    def save_package(self,records):
+        if self._window is None:return dict(ok=False,error='Janela indisponível.')
+        if not isinstance(records,dict) or not records or len(records)>5:return dict(ok=False,error='Selecione registros de texto.')
+        allowed={"relatorio.txt","matriz-validacao.txt","anotacoes.txt","plano.txt","rascunho.txt"}
+        if any(k not in allowed or not isinstance(v,str) or len(v)>50000 for k,v in records.items()):return dict(ok=False,error='Conteúdo inválido.')
+        dialog_type=webview.FileDialog.SAVE if hasattr(webview,'FileDialog') else webview.SAVE_DIALOG
+        picked=self._window.create_file_dialog(dialog_type,save_filename='FiveDays-R38-registros.zip')
+        if not picked:return dict(ok=False,error='Operação cancelada.')
+        target=Path(picked[0] if isinstance(picked,(tuple,list)) else picked)
+        if target.suffix.lower()!='.zip':target=target.with_suffix('.zip')
+        try:
+            import zipfile
+            with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED) as z:
+                for name,content in records.items():z.writestr(name,content)
+            return dict(ok=True,file=target.name)
+        except FileExistsError:return dict(ok=False,error='Arquivo já existe. Escolha outro nome.')
+        except OSError:return dict(ok=False,error='Não foi possível salvar.')
+    def library_records(self):
+        path=DATA/'library-state.json'
+        if not path.exists():return dict(ok=True,records=[])
+        try:
+            if path.is_symlink() or path.stat().st_size>800000:raise ValueError()
+            rows=json.loads(path.read_text('utf8'))
+            if not isinstance(rows,list) or len(rows)>50:raise ValueError()
+            return dict(ok=True,records=rows)
+        except Exception:return dict(ok=False,error='Biblioteca indisponível. Nenhum arquivo foi alterado.')
+    def library_save(self,records):
+        path=DATA/'library-state.json'
+        if not isinstance(records,list) or len(records)>50:return dict(ok=False,error='Limite de 50 documentos.')
+        clean=[];seen=set()
+        for r in records:
+            if not isinstance(r,dict):return dict(ok=False,error='Registro inválido.')
+            rid=r.get('id');name=r.get('name');content=r.get('content')
+            if not all(isinstance(x,str) for x in (rid,name,content)):return dict(ok=False,error='Dados inválidos.')
+            if not rid or rid in seen or len(rid)>64 or not name or len(name)>180 or any(c in name for c in ('/',chr(92))) or not content.strip() or len(content)>3000:return dict(ok=False,error='Revise o documento.')
+            seen.add(rid);clean.append(dict(id=rid,name=name,content=content))
+        try:
+            if path.is_symlink() or path.parent.is_symlink():raise ValueError()
+            path.parent.mkdir(exist_ok=True)
+            import secrets
+            tmp=path.parent/('library-state-'+secrets.token_hex(8)+'.tmp')
+            with tmp.open('x',encoding='utf8') as f:json.dump(clean,f,ensure_ascii=False)
+            tmp.replace(path)
+            return dict(ok=True)
+        except Exception:return dict(ok=False,error='Não foi possível salvar a biblioteca.')
+    def memory_info(self):
+        try:
+            import ctypes
+            from ctypes import wintypes
+            class MemoryStatus(ctypes.Structure):
+                _fields_=[("dwLength",wintypes.DWORD),("dwMemoryLoad",wintypes.DWORD),
+                    ("ullTotalPhys",ctypes.c_ulonglong),("ullAvailPhys",ctypes.c_ulonglong),
+                    ("ullTotalPageFile",ctypes.c_ulonglong),("ullAvailPageFile",ctypes.c_ulonglong),
+                    ("ullTotalVirtual",ctypes.c_ulonglong),("ullAvailVirtual",ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual",ctypes.c_ulonglong)]
+            data=MemoryStatus();data.dwLength=ctypes.sizeof(data)
+            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(data)):raise OSError()
+            return dict(ok=True,total=round(data.ullTotalPhys/1024**3,2),available=round(data.ullAvailPhys/1024**3,2),used=round((data.ullTotalPhys-data.ullAvailPhys)/1024**3,2),percent=int(data.dwMemoryLoad))
+        except Exception:return dict(ok=False,error='Não foi possível consultar RAM.')
+    def pick_project_folder(self):
+        if self._window is None:return dict(ok=False,error='Janela indisponível.')
+        try:
+            paths=self._window.create_file_dialog(webview.FileDialog.FOLDER,allow_multiple=False)
+            if not paths:return dict(ok=False)
+            value=str(paths[0])
+            if len(value)>1500:return dict(ok=False,error='Caminho muito longo.')
+            return dict(ok=True,path=value)
+        except Exception:return dict(ok=False,error='Não foi possível selecionar a pasta.')
+    def projects(self):
+        path=DATA/'project-state.json'
+        if not path.exists():return dict(ok=True,records=[])
+        try:
+            if path.is_symlink() or path.stat().st_size>300000:raise ValueError()
+            rows=json.loads(path.read_text('utf8'))
+            if not isinstance(rows,list) or len(rows)>50:raise ValueError()
+            return dict(ok=True,records=rows)
+        except Exception:return dict(ok=False,error='Cadastro não pôde ser lido; nenhum arquivo foi alterado.')
+    def save_projects(self,records):
+        path=DATA/'project-state.json'
+        if not isinstance(records,list) or len(records)>50:return dict(ok=False,error='Limite de 50 projetos.')
+        clean=[];seen=set()
+        for r in records:
+            if not isinstance(r,dict):return dict(ok=False,error='Registro inválido.')
+            rid=r.get('id');name=r.get('name');source=r.get('source','');notes=r.get('notes','');mode=r.get('mode','Restauração')
+            if not all(isinstance(x,str) for x in (rid,name,source,notes,mode)):return dict(ok=False,error='Dados inválidos.')
+            if not rid or len(rid)>64 or rid in seen or not name.strip() or len(name)>80 or len(source)>180 or any(c in source for c in ('/',chr(92))) or len(notes)>3000 or mode not in ('Integral','Parcial','Restauração'):return dict(ok=False,error='Revise os dados do projeto.')
+            kind=r.get('kind','file' if source else 'none');ref=r.get('ref','')
+            if kind not in ('none','file','folder','link') or not isinstance(ref,str) or len(ref)>1500 or any(ord(c)<32 for c in ref):
+                return dict(ok=False,error='Referência inválida.')
+            if kind=='folder':
+                from pathlib import PureWindowsPath
+                if not PureWindowsPath(ref).is_absolute():return dict(ok=False,error='Selecione uma pasta válida.')
+            elif kind=='link':
+                from urllib.parse import urlsplit
+                try:
+                    u=urlsplit(ref)
+                    if u.scheme not in ('http','https') or not u.hostname or u.username or u.password or any(c.isspace() for c in ref):raise ValueError()
+                except ValueError:return dict(ok=False,error='Link HTTP ou HTTPS inválido.')
+            elif ref:return dict(ok=False,error='Referência incompatível.')
+            seen.add(rid);clean.append(dict(id=rid,name=name.strip(),source=source,kind=kind,ref=ref,notes=notes,mode=mode))
+        try:
+            if path.is_symlink() or path.parent.is_symlink():raise ValueError()
+            path.parent.mkdir(exist_ok=True)
+            import secrets
+            temp=path.parent/('project-state-'+secrets.token_hex(8)+'.tmp')
+            with temp.open('x',encoding='utf8') as f:json.dump(clean,f,ensure_ascii=False)
+            temp.replace(path)
+            return dict(ok=True)
+        except Exception:return dict(ok=False,error='Não foi possível salvar o cadastro.')
+    def window_control(self,action):
+        if self._window is None:return False
+        if action=='minimize':self._window.minimize()
+        elif action=='maximize':
+            if self._maximized:self._window.restore()
+            else:self._window.maximize()
+            self._maximized=not self._maximized
+        elif action=='close':
+            if self._lock.locked():return False
+            self._window.destroy()
+        else:return False
+        return True
+    def _close(self):
+        if self._lock.locked():return False
+        self._engine.stop();return True
+if __name__=='__main__':
+    if '--self-test' in sys.argv:
+        b=Bridge();m=b.models();l=b.learning();assert len(m['models'])<=1 and l['rounds']==0 and l['steps']==0
+        print(json.dumps(dict(models=len(m['models']),rounds=l['rounds'],steps=l['steps'],recent=l['recent'],registry=l['registry'],lessons=l['lessons'],warnings=l['warnings']),ensure_ascii=False))
+    else:
+        b=Bridge();win=webview.create_window('FiveDays REA - Community Preview | Workspace',str(ASSETS/'index.html'),js_api=b,width=1300,height=810,min_size=(900,640),background_color='#101419',text_select=True,frameless=True,easy_drag=False)
+        b._window=win;win.events.closing+=b._close
+        webview.start(debug=False,private_mode=True,icon=str(ASSETS/'fivedays-hydra.ico'))

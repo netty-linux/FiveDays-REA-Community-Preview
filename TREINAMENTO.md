@@ -28,3 +28,15 @@ Exemplo de registro de evidência: nome do modelo/revisão, número real de pass
 > Leia TREINAMENTO.md e training-plan.json do FiveDays. Proponha um exercício sintético de programação geral e um protocolo de avaliação. Não inicie treino, transmissão ou publicação até eu revisar e autorizar as etapas.
 
 O plano JSON é declarativo e serve como referência, não como ordem para executar ações no computador ou serviços externos.
+## Referências Atlas no preparo de exercícios
+
+Na tela Aprendizado, use **Atlas · materiais de estudo** para procurar
+referências de design por palavras-chave públicas e copiar um trecho
+revisado. As mesmas referências podem ser selecionadas no Laboratório de
+Criação antes de comparar modelos. Em equipe, mantenha a referência e o
+enunciado idênticos em toda a rodada. Use-as como inspiração para criar
+exercícios originais, não como um dataset automaticamente autorizado.
+Verifique licença e consentimento separadamente para qualquer uso de
+treinamento; preserve os casos inéditos fora do material de preparo. Esta
+prévia não encaminha o exercício ao Atlas, não automatiza treinamento nem
+transmite ou publica pesos, resultados ou conteúdo do acervo.

@@ -43,11 +43,11 @@ function msg(who,value,bot,entry=null){
  $('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;return el
 }
 async function send(){
- const base=$('question').value.trim();const q=typeof localTextAttachment==='function'?localTextAttachment(base):base;
+ const base=$('question').value.trim();const local=typeof localTextAttachment==='function'?localTextAttachment(base):base;const q=local+(typeof AtlasReferences!=='undefined'?AtlasReferences.context('chat'):'');
  if(!base||busy)return;if(!active||active!==$('modelSelect').value){status('chatStatus','Carregue primeiro o modelo selecionado.');return}
  if(q.length>6000){status('chatStatus','Até 6000 caracteres por mensagem.');return}
  if(!chatHistory.length)$('messages').replaceChildren();msg('Você',base,false);$('question').value='';
- if(typeof clearLocalAttachment==='function')clearLocalAttachment();setBusy(true);status('chatStatus','Aguardando resposta local...');
+ if(typeof clearLocalAttachment==='function')clearLocalAttachment();if(typeof AtlasReferences!=='undefined')AtlasReferences.clear('chat');setBusy(true);status('chatStatus','Aguardando resposta local...');
  try{const r=await pywebview.api.answer(q,false,$('thinking').value);
   if(r.ok){const entry={q,a:r.text,model:r.model,truncated:Boolean(r.truncated)};chatHistory.push(entry);msg(r.model,r.text,true,entry);status('chatStatus',entry.truncated?'Limite atingido. Use Continuar resposta.':'Modelo carregado: '+active)}
   else{msg('Status',r.error,true);status('chatStatus',r.error)}
@@ -55,4 +55,4 @@ async function send(){
 }
 async function security(){const q=$('securityInput').value.trim();if(!q||busy)return;if(!active){status('securityStatus','Carregue um modelo local no Engine Talking.');return}setBusy(true);status('securityStatus','Resumindo evidências defensivas...');try{const r=await pywebview.api.answer(q,true);if(r.ok){securityReview=r.text;txt('securityOutput',r.text);status('securityStatus',r.truncated?'Texto parcial: limite de geração atingido.':'Revisão de texto concluída.')}else status('securityStatus',r.error)}catch(e){status('securityStatus','Falha de comunicação local.')}finally{setBusy(false)}}
 function chatReport(){return chatHistory.map(x=>x.a).join('\n\n')}async function save(text,where){try{const r=await pywebview.api.save_report(text);status(where,r.ok?'Salvo: '+r.file:r.error)}catch(e){status(where,'Não foi possível salvar.')}}
-$('load').onclick=loadModel;$('unload').onclick=unloadModel;$('refreshChat').onclick=refreshModels;$('refreshModels').onclick=refreshModels;$('refreshLearning').onclick=refreshLearning;$('send').onclick=send;$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});$('clearChat').onclick=()=>{$('messages').replaceChildren();chatHistory=[]};$('saveChat').onclick=()=>save(chatReport(),'chatStatus');$('reviewSecurity').onclick=security;$('saveSecurity').onclick=()=>save(securityReview,'securityStatus');$('useChatReport').onclick=()=>{$('reportText').value=chatReport()};window.addEventListener('pywebviewready',()=>{refreshModels();refreshLearning()});
+$('load').onclick=loadModel;$('unload').onclick=unloadModel;$('refreshChat').onclick=refreshModels;$('refreshModels').onclick=refreshModels;$('refreshLearning').onclick=refreshLearning;$('send').onclick=send;$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});$('clearChat').onclick=()=>{$('messages').replaceChildren();chatHistory=[];if(typeof AtlasReferences!=='undefined')AtlasReferences.clear('chat')};$('saveChat').onclick=()=>save(chatReport(),'chatStatus');$('reviewSecurity').onclick=security;$('saveSecurity').onclick=()=>save(securityReview,'securityStatus');$('useChatReport').onclick=()=>{$('reportText').value=chatReport()};window.addEventListener('pywebviewready',()=>{refreshModels();refreshLearning()});

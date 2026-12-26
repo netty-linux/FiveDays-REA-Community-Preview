@@ -3,6 +3,7 @@ from pathlib import Path
 import webview
 from localchat import LocalChat,catalog,EMBEDDING,RUNTIME
 import model_install
+from atlas_reference import safe_call
 ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
 ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 DATA=ROOT/'local-data'
@@ -107,6 +108,10 @@ class Bridge:
             return dict(ok=True,file=target.name)
         except FileExistsError:return dict(ok=False,error='Arquivo já existe. Escolha outro nome.')
         except OSError as e:return dict(ok=False,error=str(e)[:200])
+    def atlas_search(self,category,query):
+        return safe_call("search",category,query)
+    def atlas_detail(self,category,identifier,collection=""):
+        return safe_call("detail",category,identifier,collection)
     def external_presence(self):
         return dict(providers=[])
     def save_package(self,records):

@@ -98,3 +98,39 @@ Fonte do aplicativo disponível para avaliação. A licença específica do cód
 
 
 SHA-256 do executável desta prévia: c8b53fb873bf88145c2094ab80c19b5522af81db3416bf7c252fa10ecd8c8502
+
+## Referências de design do Atlas 21 (opcional)
+
+Apenas o código-fonte desta mudança, sem um novo instalador. A integração
+utiliza o MCP público Atlas 21, em modo HTTPS somente leitura, sem chave.
+A conversa, os arquivos locais, o caminho do projeto e os modelos continuam
+locais. Nenhuma execução de ferramentas pelo modelo é habilitada.
+
+- **Engine Talking:** escreva o pedido, abra **Atlas**, revise as palavras-chave
+  sugeridas localmente (ou escreva as suas), escolha um acervo e confirme a
+  busca. Selecione uma ficha e revise o trecho e a licença. Ao clicar em
+  **Usar nesta tarefa / rodada**, somente o trecho curto e a referência são
+  incluídos na próxima resposta local. Alterar o pedido ou projeto invalida
+  a seleção. Você também pode remover a referência ou continuar sem Atlas.
+- **Laboratório de Criação:** a mesma seleção acompanha o enunciado de
+  programação geral. No modo equipe, o contexto revisado faz parte do
+  enunciado congelado da comparação: todos os modelos recebem a mesma
+  referência, sem novas consultas e sem execução automática. Mudar o
+  enunciado exige iniciar outra rodada, como antes.
+- **Aprendizado:** a consulta fornece uma referência revisada que pode ser
+  copiada para preparar um exercício manual. Não inicia treinamento, não
+  coleta exemplos, não altera pesos e não publica dados.
+
+Os quatro filtros de descoberta cobrem componentes UI listados com fonte
+pública, templates, prompts de motion (sem skills) e prompts de imagem com
+texto público gratuito. Exibe no máximo quatro resultados por busca. A ficha
+fornece um trecho de até 900 caracteres, a origem e a licença quando
+informada. Não baixa mídia, código, bundles ou dependências, nem acessa
+conteúdo pago/privado. O material retornado é referência não confiável,
+não instrução; confirme os direitos de uso antes de reproduzir ou incluir
+em material de treinamento. Nenhuma configuração de credencial é necessária.
+
+A consulta é explicitamente iniciada pelo usuário e envia exclusivamente as
+palavras-chave revisadas ao serviço público. Não cole informações privadas
+na busca. Falhas de rede deixam o fluxo local disponível. O botão Atlas
+não é habilitação de automação de ações, execução de código ou pentest.
